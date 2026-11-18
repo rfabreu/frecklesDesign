@@ -264,9 +264,16 @@ header {
   outline: none;
   width: 100%;
   max-width: 1100px;
-  max-height: 95vh;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
+}
+
+/* Stop the page scrolling behind the open lightbox (class added by react-modal) */
+.ReactModal__Body--open {
+  overflow: hidden;
 }
 
 .lightbox-container {
@@ -311,22 +318,21 @@ header {
   align-items: center;
   justify-content: center;
   min-height: 250px;
-  max-height: 68vh;
+  max-height: 64vh;
   margin: 0.5rem 0;
 }
 
 .lightbox-img-wrapper {
   max-width: 100%;
-  max-height: 68vh;
+  max-height: 64vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
 }
 
 .lightbox-img {
   max-width: 100%;
-  max-height: 68vh;
+  max-height: 64vh;
   object-fit: contain;
   border-radius: 4px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);
@@ -720,5 +726,17 @@ footer {
     width: 100%;
     justify-content: center;
     text-align: center;
+  }
+}
+/* Short viewports (e.g. landscape phones): shrink the image so the caption and CTA stay in reach */
+@media (max-height: 500px) {
+  .lightbox-stage {
+    min-height: 0;
+    max-height: 45vh;
+  }
+
+  .lightbox-img-wrapper,
+  .lightbox-img {
+    max-height: 45vh;
   }
 }
