@@ -82,6 +82,10 @@ Everything else in those four `public/` files (meta tags, artist bio, themes pro
 
 Artworks are price on request, so the JSON-LD `Offer` for each piece carries only `availability` (`InStock`/`SoldOut`) and `url`, with no `price` or `priceCurrency`.
 
+## Spec-driven workflow
+
+Behavior specs and change proposals live under `openspec/` (`openspec/specs/` for current capability specs and `openspec/config.yaml` for project constraints). See [AGENTS.md](AGENTS.md) for the OpenSpec workflow (`propose` → `apply` → `archive`) and required verification checks.
+
 ## Contributing workflow
 
 - Never commit directly to `main` or `gh-pages`.
@@ -93,8 +97,8 @@ Artworks are price on request, so the JSON-LD `Offer` for each piece carries onl
   npm test -- --watchAll=false
   npm run build
   ```
-  CI sets `CI=true`, so ESLint warnings fail the build there; use `CI=true npm run build` locally to match. Also check that `build/` contains `CNAME`, `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`. The `CI` workflow (job `verify`) runs the same checks on PRs to `develop`/`main` and on pushes to `develop`.
-- PRs need review before merging.
+  CI sets `CI=true`, so ESLint warnings fail the build there; use `CI=true npm run build` locally to match. Also check that `build/` contains `CNAME`, `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`, that `npm run generate:check` passes, and that `npx --yes @fission-ai/openspec@2.1.0 validate --all --strict` passes (Node >= 22.20). The `CI` workflow (job `verify`) runs the same checks on PRs to `develop`/`main` and on pushes to `develop`.
+- PRs need the repo owner's explicit approval before merging (branch protection enforces the `verify` check, not reviews).
 - Delete branches after they are merged.
 
 ## Deployment
