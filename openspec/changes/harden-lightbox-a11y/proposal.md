@@ -35,12 +35,12 @@ The retroactive review of merged PRs (#4–#12) tracked in issue #15 identified 
 
 ### New Capabilities
 
-- `gallery`: Artwork gallery filter bar toggle semantics, counts, accessible control naming, and keyboard focus indicators.
-- `lightbox`: Full-screen artwork lightbox modal assistive-tech hiding, scroll lock, responsive scrolling, touch swipe, keyboard navigation, focus trapping, and thumbnail focus restoration.
+<!-- None -->
 
 ### Modified Capabilities
 
-<!-- None -->
+- `gallery`: the filter bar becomes a toggle-button group (`aria-pressed`) with accessible names and visible focus on all gallery controls.
+- `lightbox`: background hidden from assistive technology, body scroll lock, scrollable content on short viewports, swipe that ignores vertical movement, no click-to-advance, modified arrow keys ignored, focus trap and focus return to the last viewed thumbnail, visible focus on all controls.
 
 ## Impact
 

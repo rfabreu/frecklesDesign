@@ -1,25 +1,32 @@
-# Gallery Specification Delta
+## REMOVED Requirements
 
-## Purpose
+### Requirement: Gallery landmark and filter tablist
+**Reason**: The filter bar claimed tab semantics without tab keyboard behavior. It is now a toggle-button group.
+**Migration**: Replaced by the ADDED requirement "Filter bar is a toggle-button group with counts".
 
-Defines accessibility semantics, status filtering behavior, and keyboard focus indicators for the portfolio artwork gallery and its filter bar.
+### Requirement: Status tab filtering and lightbox reset
+**Reason**: The selected filter is now exposed with `aria-pressed` instead of `aria-selected`.
+**Migration**: Replaced by the ADDED requirement "Status filtering and lightbox reset".
 
 ## ADDED Requirements
 
-### Requirement: Filter bar exposes toggle button group semantics with counts
-The gallery status filter bar SHALL render as a `role="group"` container containing native `<button type="button">` controls (`All Works`, `Available for Acquisition`, `Private Collection`), each exposing its active state via `aria-pressed` (`"true"` or `"false"`) and retaining its live artwork count, without using `role="tablist"` or `role="tab"`.
+### Requirement: Filter bar is a toggle-button group with counts
+The gallery MUST be a labelled region (`Artwork Gallery`) containing a labelled group of three toggle buttons, `All Works (<total>)`, `Available for Acquisition (<available>)` and `Private Collection (<sold>)`, each exposing its state with `aria-pressed`. The bar MUST NOT use tab or tablist roles.
 
-#### Scenario: Filter buttons expose group role, aria-pressed, and counts
-- **WHEN** the gallery renders in its default state
-- **THEN** a `role="group"` filter bar is present, no `tablist` or `tab` roles exist, `All Works (<total>)` has `aria-pressed="true"`, and `Available for Acquisition (<available>)` and `Private Collection (<sold>)` have `aria-pressed="false"`
+#### Scenario: Default state of the filter bar
+- **WHEN** the gallery renders
+- **THEN** a group with the three filter buttons is present, no `tablist` or `tab` roles exist, and only `All Works (<total>)` has `aria-pressed="true"`
 
-#### Scenario: Selecting a filter updates aria-pressed and displayed artworks
+### Requirement: Status filtering and lightbox reset
+Activating a filter button MUST make it the only pressed button, show only the matching artworks (all, unsold, or sold), and clear any lightbox selection.
+
+#### Scenario: Selecting a filter
 - **WHEN** a user activates `Available for Acquisition (<available>)`
-- **THEN** that button updates to `aria-pressed="true"`, the other filter buttons have `aria-pressed="false"`, and only available artworks are shown
+- **THEN** that button has `aria-pressed="true"`, the other two have `aria-pressed="false"`, and only available artworks are shown
 
 ### Requirement: Gallery controls have accessible names and visible focus styles
-Every interactive gallery control (filter buttons, thumbnail buttons, and card inquiry links) MUST expose a non-empty accessible name and render a visible `:focus-visible` indicator when focused by keyboard.
+Every interactive gallery control (filter buttons, thumbnail buttons and card inquiry links) MUST have a non-empty accessible name and show a visible focus indicator when focused by keyboard.
 
-#### Scenario: Gallery thumbnails and inquiry links expose accessible names and focus indicators
-- **WHEN** a user tabs through the filter buttons, thumbnail buttons, and card inquiry links
-- **THEN** each control reports a distinct accessible name (`View <title> in full screen`, `Inquire about <title>`, or filter label with count) and matches an explicit `:focus-visible` outline rule
+#### Scenario: Tabbing through gallery controls
+- **WHEN** a keyboard user tabs through the filter buttons, thumbnail buttons and card inquiry links
+- **THEN** each control has a distinct accessible name and a visible focus outline

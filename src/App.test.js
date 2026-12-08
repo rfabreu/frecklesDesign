@@ -135,16 +135,38 @@ test('lightbox closes on Escape and navigates on ArrowLeft/ArrowRight with wrapa
   fireEvent.keyDown(window, { key: 'ArrowLeft' });
   expect(screen.getByText(`${total} / ${total}`)).toBeInTheDocument();
 
-  // Browser navigation shortcuts with modifier keys should not hijack artwork navigation
-  fireEvent.keyDown(window, { key: 'ArrowLeft', altKey: true });
-  fireEvent.keyDown(window, { key: 'ArrowRight', metaKey: true });
-  expect(screen.getByText(`${total} / ${total}`)).toBeInTheDocument();
+  // Browser navigation shortcuts with modifier keys must not hijack artwork navigation.
+  // Each one is asserted on its own so two ignored-key failures can't cancel each other out.
+  [
+    { key: 'ArrowLeft', altKey: true },
+    { key: 'ArrowRight', altKey: true },
+    { key: 'ArrowLeft', ctrlKey: true },
+    { key: 'ArrowRight', ctrlKey: true },
+    { key: 'ArrowLeft', metaKey: true },
+    { key: 'ArrowRight', metaKey: true },
+  ].forEach(modifiedKey => {
+    fireEvent.keyDown(window, modifiedKey);
+    expect(screen.getByText(`${total} / ${total}`)).toBeInTheDocument();
+  });
 
   fireEvent.keyDown(window, { key: 'ArrowRight' });
   expect(screen.getByText(`1 / ${total}`)).toBeInTheDocument();
 
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('Escape pressed inside the dialog closes the lightbox and returns focus to the thumbnail', () => {
+  // In a browser focus is inside the dialog, and react-modal handles Escape there before it reaches window.
+  renderApp();
+
+  const thumb = screen.getByRole('button', { name: 'View Fernando Pessoa in full screen' });
+  fireEvent.click(thumb);
+  const dialog = screen.getByRole('dialog');
+
+  fireEvent.keyDown(dialog, { key: 'Escape', keyCode: 27 });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(thumb).toHaveFocus();
 });
 
 test('artwork alt text agrees with sold status and dimensions in artworks.json', () => {
