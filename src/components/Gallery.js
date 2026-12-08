@@ -13,6 +13,7 @@ import artworks from '../data/artworks.json';
 export default function Gallery() {
     const [filter, setFilter] = useState('all');
     const [selectedIndex, setSelectedIndex] = useState(null);
+    const galleryRef = useRef(null);
     const touchRef = useRef({ start: null, end: null });
     const thumbRefs = useRef({});
     const lastViewedIdRef = useRef(null);
@@ -64,6 +65,7 @@ export default function Gallery() {
     useEffect(() => {
         if (selectedIndex === null) return;
         const handleKeyDown = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.key === 'Escape') {
                 handleModalClose();
             } else if (e.key === 'ArrowRight') {
@@ -87,9 +89,16 @@ export default function Gallery() {
         touchRef.current = { start: { x: clientX, y: clientY }, end: null };
     };
     const onTouchMove = (e) => {
+        if (e.targetTouches.length !== 1) {
+            touchRef.current = { start: null, end: null };
+            return;
+        }
         if (touchRef.current.start === null) return;
         const { clientX, clientY } = e.targetTouches[0];
         touchRef.current.end = { x: clientX, y: clientY };
+    };
+    const onTouchCancel = () => {
+        touchRef.current = { start: null, end: null };
     };
     const onTouchEnd = () => {
         const { start, end } = touchRef.current;
@@ -119,10 +128,18 @@ export default function Gallery() {
         columns.push(visibleArtworks.slice(i, i + 2));
     }
 
+    const getAppElement = () => {
+        if (typeof document === 'undefined') return undefined;
+        const root = document.getElementById('root');
+        if (root) return root;
+        const host = galleryRef.current?.closest('main') || galleryRef.current?.parentElement;
+        return host && host !== document.body ? host : undefined;
+    };
+
     const currentArt = selectedIndex !== null ? visibleArtworks[selectedIndex] : null;
 
     return (
-        <section className='img-gallery' aria-label='Artwork Gallery'>
+        <section ref={galleryRef} className='img-gallery' aria-label='Artwork Gallery'>
             {/* Gallery Status Filter Bar */}
             <div className='gallery-filter-bar' role='group' aria-label='Filter artworks by acquisition status'>
                 <button
@@ -199,7 +216,7 @@ export default function Gallery() {
                                                 title={`Inquire about ${art.title}`}
                                                 aria-label={`Inquire about ${art.title}`}
                                             >
-                                                <FontAwesomeIcon icon={faEnvelope} className='me-1' /> Inquire
+                                                <FontAwesomeIcon icon={faEnvelope} className='me-1' aria-hidden='true' /> Inquire
                                             </a>
                                         )}
                                     </div>
@@ -221,7 +238,7 @@ export default function Gallery() {
                 className='lightbox-modal'
                 overlayClassName='lightbox-overlay'
                 contentLabel='Artwork Lightbox'
-                appElement={document.getElementById('root') || undefined}
+                appElement={getAppElement()}
                 shouldReturnFocusAfterClose={false}
                 onAfterClose={handleAfterClose}
             >
@@ -231,6 +248,7 @@ export default function Gallery() {
                         onTouchStart={onTouchStart}
                         onTouchMove={onTouchMove}
                         onTouchEnd={onTouchEnd}
+                        onTouchCancel={onTouchCancel}
                     >
                         {/* Top Header Controls */}
                         <div className='lightbox-top-bar'>
@@ -243,7 +261,7 @@ export default function Gallery() {
                                 onClick={handleModalClose}
                                 aria-label='Close full artwork view'
                             >
-                                <FontAwesomeIcon icon={faXmark} />
+                                <FontAwesomeIcon icon={faXmark} aria-hidden='true' />
                             </button>
                         </div>
 
@@ -255,7 +273,7 @@ export default function Gallery() {
                                 onClick={handlePrev}
                                 aria-label='Previous artwork'
                             >
-                                <FontAwesomeIcon icon={faChevronLeft} />
+                                <FontAwesomeIcon icon={faChevronLeft} aria-hidden='true' />
                             </button>
 
                             <div className='lightbox-img-wrapper'>
@@ -272,7 +290,7 @@ export default function Gallery() {
                                 onClick={handleNext}
                                 aria-label='Next artwork'
                             >
-                                <FontAwesomeIcon icon={faChevronRight} />
+                                <FontAwesomeIcon icon={faChevronRight} aria-hidden='true' />
                             </button>
                         </div>
 
@@ -293,7 +311,7 @@ export default function Gallery() {
                                         href={createInquiryUrl(currentArt)}
                                         className='btn btn-inquire'
                                     >
-                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' />
+                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' aria-hidden='true' />
                                         Inquire to Acquire This Piece
                                     </a>
                                 ) : (
@@ -301,7 +319,7 @@ export default function Gallery() {
                                         href='mailto:carla@frecklesdesign.ca?subject=Commission%20Inquiry%20(Freckles%20Design)'
                                         className='btn btn-commission'
                                     >
-                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' />
+                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' aria-hidden='true' />
                                         Inquire About a Custom Commission
                                     </a>
                                 )}
