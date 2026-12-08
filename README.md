@@ -82,6 +82,10 @@ Everything else in those four `public/` files (meta tags, artist bio, themes pro
 
 Artworks are price on request, so the JSON-LD `Offer` for each piece carries only `availability` (`InStock`/`SoldOut`) and `url`, with no `price` or `priceCurrency`.
 
+## Spec-driven workflow
+
+Behavior specs and change proposals live under `openspec/` (`openspec/specs/` for current capability specs and `openspec/config.yaml` for project constraints). See [AGENTS.md](AGENTS.md) for the OpenSpec workflow (`propose` → `apply` → `archive`) and required verification checks.
+
 ## Contributing workflow
 
 - Never commit directly to `main` or `gh-pages`.
