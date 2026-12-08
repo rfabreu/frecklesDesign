@@ -13,7 +13,7 @@ context: |
   - `CI=true npm run build` passes (treats ESLint warnings as failures)
   - `build/` contains `CNAME`, `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`
   - `npm run generate:check` passes
-  - `openspec validate --all --strict` passes
+  - `openspec validate --all --strict` passes (OpenSpec 2.1.0, Node >= 22.20; CI runs `npx --yes @fission-ai/openspec@2.1.0 validate --all --strict`)
 
   Artwork catalog & generated artifacts:
   - `src/data/artworks.json` is the single source of artwork facts.

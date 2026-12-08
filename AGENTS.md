@@ -42,5 +42,7 @@ npm test -- --watchAll=false
 CI=true npm run build
 for f in CNAME sitemap.xml robots.txt llms.txt llms-full.txt; do test -f "build/$f" || exit 1; done
 npm run generate:check
-openspec validate --all --strict
+npx --yes @fission-ai/openspec@2.1.0 validate --all --strict
 ```
+
+OpenSpec 2.1.0 needs Node >= 22.20. Use the pinned `npx` form above (what CI runs), or install it globally with `npm i -g @fission-ai/openspec@2.1.0` and run `openspec validate --all --strict`.

@@ -20,8 +20,8 @@ The lightbox MUST use `react-modal` configured with `Modal.setAppElement('#root'
 When open, the lightbox MUST display a polite live counter (`aria-live="polite"`) formatted as `<selectedIndex + 1> / <visibleArtworks.length>`, the artwork image (`src={currentArt.imageUrl}`, `alt={currentArt.alt}`), an `<h2>` title, a status badge (`Available for Acquisition` or `Private Collection / Sold`), and `<medium> • <dimensions>`.
 
 #### Scenario: Displaying counter and artwork details
-- **WHEN** the first artwork of a 12-item filtered view is opened
-- **THEN** the counter displays `1 / 12` alongside the artwork's image, `<h2>` title, status badge, medium, and dimensions
+- **WHEN** the first artwork of the unfiltered `All Works` view (N artworks) is opened
+- **THEN** the counter displays `1 / N` alongside the artwork's image, `<h2>` title, status badge, medium, and dimensions
 
 ### Requirement: Button, click, keyboard, and swipe navigation
 While the lightbox is open, the user MUST be able to cycle forward and backward across `visibleArtworks` (wrapping modulo `visibleArtworks.length`) via the `Next artwork` and `Previous artwork` buttons, clicking `.lightbox-img-wrapper` (advances next), pressing `ArrowRight` or `ArrowLeft` on `window`, or swiping horizontally past `45px` (`minSwipeDistance = 45`) on `.lightbox-container`.
@@ -35,8 +35,15 @@ While the lightbox is open, the user MUST be able to cycle forward and backward 
 - **THEN** the lightbox advances to the next artwork on left swipe or returns to the previous artwork on right swipe
 
 ### Requirement: Lightbox control semantics and focus styling
-The close, previous, and next controls MUST be native `<button type="button">` elements with explicit `aria-label` attributes (`Close full artwork view`, `Previous artwork`, `Next artwork`). The `.lightbox-modal` element sets `outline: none` and relies on `react-modal` default focus management with `ariaHideApp={false}` and browser-default focus outlines on lightbox controls.
+The close, previous, and next controls MUST be native `<button type="button">` elements with explicit `aria-label` attributes (`Close full artwork view`, `Previous artwork`, `Next artwork`). The `.lightbox-modal` element sets `outline: none`, and lightbox controls use browser-default focus outlines.
 
 #### Scenario: Accessible names on modal controls
 - **WHEN** the lightbox is open
 - **THEN** screen readers and queries find `<button type="button">` controls named `Close full artwork view`, `Previous artwork`, and `Next artwork` inside the `Artwork Lightbox` dialog
+
+### Requirement: Default modal focus handling without background hiding or scroll lock
+Focus handling MUST be `react-modal`'s default: focus moves into the dialog on open, Tab is trapped inside it, and focus returns to the triggering thumbnail on close. Because of `ariaHideApp={false}`, the page behind the dialog is NOT `aria-hidden`, and body scroll is NOT locked (no CSS rule targets `ReactModal__Body--open`).
+
+#### Scenario: Background stays exposed while the lightbox is open
+- **WHEN** the lightbox is open
+- **THEN** focus is inside the dialog, `#root` has no `aria-hidden` attribute, and the page behind the dialog can still scroll

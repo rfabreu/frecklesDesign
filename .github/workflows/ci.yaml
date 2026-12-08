@@ -48,5 +48,11 @@ jobs:
           done
           echo "All required domain, SEO, and LLM assets verified in build folder."
 
+      # OpenSpec 2.1.0 requires Node >= 22.20; the app build above stays on Node 20.
+      - name: Setup Node.js for OpenSpec
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Validate OpenSpec Specifications
         run: npx --yes @fission-ai/openspec@2.1.0 validate --all --strict

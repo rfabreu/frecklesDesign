@@ -27,8 +27,15 @@ The `verify` job in `.github/workflows/ci.yaml` MUST execute `npm ci`, `npm test
 - **THEN** GitHub Actions publishes the `build/` output cleanly to the `gh-pages` branch
 
 ### Requirement: Branch protection and git flow enforcement
-The `main` and `develop` branches MUST be protected with the required `verify` status check, `enforce_admins: true`, and force pushes and branch deletions disabled. Feature/fix/chore branches MUST merge into `develop` via PRs, `develop` MUST release into `main` via PR, and direct commits to `main` or `gh-pages` are prohibited.
+The `main` and `develop` branches MUST be protected with the required `verify` status check (`strict: false`), `enforce_admins: true`, and force pushes and branch deletions disabled. No approving reviews are required, and `gh-pages` is unprotected.
 
 #### Scenario: Protected branch rejects unverified merge
 - **WHEN** a PR targets `develop` or `main` without a passing `verify` check
 - **THEN** GitHub branch protection blocks the merge, including for repository administrators
+
+### Requirement: Git flow policy
+By project policy (not a configured GitHub rule), feature/fix/chore branches MUST merge into `develop` via PRs, `develop` MUST release into `main` via a PR, nobody commits directly to `main` or `gh-pages`, and merges happen only after the repo owner explicitly approves. Direct pushes to `main`/`develop` are blocked in practice only because they cannot carry a passing `verify` check.
+
+#### Scenario: Releasing to production
+- **WHEN** changes merged into `develop` are ready for production
+- **THEN** a PR from `develop` into `main` is opened, passes `verify`, and is merged only after the repo owner approves

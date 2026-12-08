@@ -10,7 +10,7 @@ Defines the top-level page composition, fixed brand header, Connect & Commission
 
 #### Scenario: Main page structure renders all shell sections
 - **WHEN** `<App />` renders
-- **THEN** `<main>` contains the header banner, the `Artwork Gallery` region, the `Connect with Carla Antunes` region, and the `<footer>`
+- **THEN** `<main>` contains the `<header>` element (brand title and tagline), the `Artwork Gallery` region, the `Connect with Carla Antunes` region, and the `<footer>`
 
 ### Requirement: Fixed brand header and tagline
 `Header` (`src/components/Header.js`) MUST render a fixed `<header className="App header">` (`80px` desktop height, `z-index: 9999`) containing a single `<h1>` (`CARLA ANTUNES / Freckles Design`) in `Cormorant Garamond` and a `<p className="brand-tagline">` reading `Contemporary Acrylic Paintings • Portuguese Heritage`.
@@ -34,7 +34,7 @@ Defines the top-level page composition, fixed brand header, Connect & Commission
 - **THEN** links named `Carla Antunes on Instagram`, `Carla Antunes on LinkedIn`, and `Carla Antunes on Behance` point to their respective external URLs
 
 ### Requirement: Footer copyright and developer attribution
-`Footer` (`src/components/Footer.js`) MUST render a dynamic current-year copyright notice (`© <year> Freckles Design / All rights reserved`) and an attribution link `Developed by: OrangeCat Labs` (`https://orangecatlabs.ca`, `target="_blank"`, `rel="noopener noreferrer"`).
+`Footer` (`src/components/Footer.js`) MUST render a dynamic current-year copyright notice (`© <year> Freckles Design`, a line break, then `All rights reserved`) and an attribution link `Developed by: OrangeCat Labs` (`https://orangecatlabs.ca`, `target="_blank"`, `rel="noopener noreferrer"`).
 
 #### Scenario: Footer displays copyright and OrangeCat Labs link
 - **WHEN** the footer renders

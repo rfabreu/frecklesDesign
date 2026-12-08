@@ -9,7 +9,7 @@ Defines the single source of truth for Carla Antunes artwork metadata (`src/data
 `scripts/generate-artwork-files.js` MUST validate that `src/data/artworks.json` is a non-empty JSON array of objects containing only the recognized fields `id`, `title`, `caption`, `medium`, `dimensions`, `sold`, `imageUrl`, `alt`, and `description`, rejecting unknown keys.
 
 #### Scenario: Valid catalog structure passes check
-- **WHEN** `validate(artworks)` inspects the 12-item catalog using only recognized fields
+- **WHEN** `validate(artworks)` inspects the current catalog using only recognized fields
 - **THEN** it returns an empty error array
 
 #### Scenario: Unknown field is rejected
@@ -50,7 +50,7 @@ The generator MUST escape `<` as `\u003c` inside JSON-LD string literals (`jsonS
 
 #### Scenario: Escaping unsafe markup characters
 - **WHEN** `jsonString('</script>')` or `escapeXml('Tom & Jerry <"Lisboa\'s">')` is called
-- **THEN** `jsonString` returns `"\\u003c/script>"` and `escapeXml` returns `Tom &amp; Jerry &lt;&quot;Lisboa&apos;s&quot;&gt;`
+- **THEN** `jsonString` returns the JSON string `"\u003c/script>"` (a single backslash) and `escapeXml` returns `Tom &amp; Jerry &lt;&quot;Lisboa&apos;s&quot;&gt;`
 
 #### Scenario: Converting inch dimensions to centimeters
 - **WHEN** `inchesToCm` converts `36` and `48`
