@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Modal from 'react-modal';
 import { MDBCol, MDBRow } from 'mdb-react-ui-kit';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -10,19 +10,13 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import artworks from '../data/artworks.json';
 
-// Configure Modal accessibility element safely for CRA/test environments
-if (typeof document !== 'undefined') {
-    const rootEl = document.getElementById('root');
-    if (rootEl) {
-        Modal.setAppElement('#root');
-    }
-}
-
 export default function Gallery() {
     const [filter, setFilter] = useState('all');
     const [selectedIndex, setSelectedIndex] = useState(null);
-    const [touchStart, setTouchStart] = useState(null);
-    const [touchEnd, setTouchEnd] = useState(null);
+    const galleryRef = useRef(null);
+    const touchRef = useRef({ start: null, end: null });
+    const thumbRefs = useRef({});
+    const lastViewedIdRef = useRef(null);
 
     const availableCount = artworks.filter(a => !a.sold).length;
     const soldCount = artworks.filter(a => a.sold).length;
@@ -54,10 +48,24 @@ export default function Gallery() {
         setSelectedIndex(prev => (prev === null ? 0 : (prev - 1 + visibleArtworks.length) % visibleArtworks.length));
     }, [visibleArtworks.length]);
 
+    // Remember which artwork was on screen so focus can return to its thumbnail on close
+    const viewedId = selectedIndex !== null ? visibleArtworks[selectedIndex]?.id : null;
+    useEffect(() => {
+        if (viewedId !== null && viewedId !== undefined) {
+            lastViewedIdRef.current = viewedId;
+        }
+    }, [viewedId]);
+
+    const handleAfterClose = () => {
+        const thumb = thumbRefs.current[lastViewedIdRef.current];
+        if (thumb) thumb.focus();
+    };
+
     // Keyboard navigation (Arrow keys and ESC)
     useEffect(() => {
         if (selectedIndex === null) return;
         const handleKeyDown = (e) => {
+            if (e.altKey || e.ctrlKey || e.metaKey) return;
             if (e.key === 'Escape') {
                 handleModalClose();
             } else if (e.key === 'ArrowRight') {
@@ -70,21 +78,38 @@ export default function Gallery() {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [selectedIndex, handleNext, handlePrev]);
 
-    // Mobile touch swipe handlers
+    // Mobile touch swipe handlers: only a mostly-horizontal gesture changes artwork
     const minSwipeDistance = 45;
     const onTouchStart = (e) => {
-        setTouchEnd(null);
-        setTouchStart(e.targetTouches[0].clientX);
+        if (e.targetTouches.length !== 1) {
+            touchRef.current = { start: null, end: null };
+            return;
+        }
+        const { clientX, clientY } = e.targetTouches[0];
+        touchRef.current = { start: { x: clientX, y: clientY }, end: null };
     };
     const onTouchMove = (e) => {
-        setTouchEnd(e.targetTouches[0].clientX);
+        if (e.targetTouches.length !== 1) {
+            touchRef.current = { start: null, end: null };
+            return;
+        }
+        if (touchRef.current.start === null) return;
+        const { clientX, clientY } = e.targetTouches[0];
+        touchRef.current.end = { x: clientX, y: clientY };
+    };
+    const onTouchCancel = () => {
+        touchRef.current = { start: null, end: null };
     };
     const onTouchEnd = () => {
-        if (!touchStart || !touchEnd) return;
-        const distance = touchStart - touchEnd;
-        if (distance > minSwipeDistance) {
+        const { start, end } = touchRef.current;
+        touchRef.current = { start: null, end: null };
+        if (start === null || end === null) return;
+        const dx = start.x - end.x;
+        const dy = start.y - end.y;
+        if (Math.abs(dx) <= Math.abs(dy) || Math.abs(dx) <= minSwipeDistance) return;
+        if (dx > 0) {
             handleNext();
-        } else if (distance < -minSwipeDistance) {
+        } else {
             handlePrev();
         }
     };
@@ -103,16 +128,23 @@ export default function Gallery() {
         columns.push(visibleArtworks.slice(i, i + 2));
     }
 
+    const getAppElement = () => {
+        if (typeof document === 'undefined') return undefined;
+        const root = document.getElementById('root');
+        if (root) return root;
+        const host = galleryRef.current?.closest('main') || galleryRef.current?.parentElement;
+        return host && host !== document.body ? host : undefined;
+    };
+
     const currentArt = selectedIndex !== null ? visibleArtworks[selectedIndex] : null;
 
     return (
-        <section className='img-gallery' aria-label='Artwork Gallery'>
+        <section ref={galleryRef} className='img-gallery' aria-label='Artwork Gallery'>
             {/* Gallery Status Filter Bar */}
-            <div className='gallery-filter-bar' role='tablist' aria-label='Filter artworks by acquisition status'>
+            <div className='gallery-filter-bar' role='group' aria-label='Filter artworks by acquisition status'>
                 <button
                     type='button'
-                    role='tab'
-                    aria-selected={filter === 'all'}
+                    aria-pressed={filter === 'all'}
                     className={`filter-btn ${filter === 'all' ? 'active' : ''}`}
                     onClick={() => { setFilter('all'); setSelectedIndex(null); }}
                 >
@@ -120,8 +152,7 @@ export default function Gallery() {
                 </button>
                 <button
                     type='button'
-                    role='tab'
-                    aria-selected={filter === 'available'}
+                    aria-pressed={filter === 'available'}
                     className={`filter-btn ${filter === 'available' ? 'active' : ''}`}
                     onClick={() => { setFilter('available'); setSelectedIndex(null); }}
                 >
@@ -129,8 +160,7 @@ export default function Gallery() {
                 </button>
                 <button
                     type='button'
-                    role='tab'
-                    aria-selected={filter === 'sold'}
+                    aria-pressed={filter === 'sold'}
                     className={`filter-btn ${filter === 'sold' ? 'active' : ''}`}
                     onClick={() => { setFilter('sold'); setSelectedIndex(null); }}
                 >
@@ -152,6 +182,13 @@ export default function Gallery() {
                                 <div className='img-wrapper'>
                                     <button
                                         type='button'
+                                        ref={(el) => {
+                                            if (el) {
+                                                thumbRefs.current[art.id] = el;
+                                            } else {
+                                                delete thumbRefs.current[art.id];
+                                            }
+                                        }}
                                         className='gallery-thumb-btn'
                                         aria-label={`View ${art.title} in full screen`}
                                         aria-describedby={`thumb-alt-${art.id}`}
@@ -179,7 +216,7 @@ export default function Gallery() {
                                                 title={`Inquire about ${art.title}`}
                                                 aria-label={`Inquire about ${art.title}`}
                                             >
-                                                <FontAwesomeIcon icon={faEnvelope} className='me-1' /> Inquire
+                                                <FontAwesomeIcon icon={faEnvelope} className='me-1' aria-hidden='true' /> Inquire
                                             </a>
                                         )}
                                     </div>
@@ -201,7 +238,9 @@ export default function Gallery() {
                 className='lightbox-modal'
                 overlayClassName='lightbox-overlay'
                 contentLabel='Artwork Lightbox'
-                ariaHideApp={false}
+                appElement={getAppElement()}
+                shouldReturnFocusAfterClose={false}
+                onAfterClose={handleAfterClose}
             >
                 {currentArt && (
                     <div
@@ -209,6 +248,7 @@ export default function Gallery() {
                         onTouchStart={onTouchStart}
                         onTouchMove={onTouchMove}
                         onTouchEnd={onTouchEnd}
+                        onTouchCancel={onTouchCancel}
                     >
                         {/* Top Header Controls */}
                         <div className='lightbox-top-bar'>
@@ -221,7 +261,7 @@ export default function Gallery() {
                                 onClick={handleModalClose}
                                 aria-label='Close full artwork view'
                             >
-                                <FontAwesomeIcon icon={faXmark} />
+                                <FontAwesomeIcon icon={faXmark} aria-hidden='true' />
                             </button>
                         </div>
 
@@ -233,10 +273,10 @@ export default function Gallery() {
                                 onClick={handlePrev}
                                 aria-label='Previous artwork'
                             >
-                                <FontAwesomeIcon icon={faChevronLeft} />
+                                <FontAwesomeIcon icon={faChevronLeft} aria-hidden='true' />
                             </button>
 
-                            <div className='lightbox-img-wrapper' onClick={handleNext}>
+                            <div className='lightbox-img-wrapper'>
                                 <img
                                     src={currentArt.imageUrl}
                                     className='lightbox-img'
@@ -250,7 +290,7 @@ export default function Gallery() {
                                 onClick={handleNext}
                                 aria-label='Next artwork'
                             >
-                                <FontAwesomeIcon icon={faChevronRight} />
+                                <FontAwesomeIcon icon={faChevronRight} aria-hidden='true' />
                             </button>
                         </div>
 
@@ -271,7 +311,7 @@ export default function Gallery() {
                                         href={createInquiryUrl(currentArt)}
                                         className='btn btn-inquire'
                                     >
-                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' />
+                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' aria-hidden='true' />
                                         Inquire to Acquire This Piece
                                     </a>
                                 ) : (
@@ -279,7 +319,7 @@ export default function Gallery() {
                                         href='mailto:carla@frecklesdesign.ca?subject=Commission%20Inquiry%20(Freckles%20Design)'
                                         className='btn btn-commission'
                                     >
-                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' />
+                                        <FontAwesomeIcon icon={faEnvelope} className='me-2' aria-hidden='true' />
                                         Inquire About a Custom Commission
                                     </a>
                                 )}
