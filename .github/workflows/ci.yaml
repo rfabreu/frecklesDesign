@@ -47,3 +47,6 @@ jobs:
             fi
           done
           echo "All required domain, SEO, and LLM assets verified in build folder."
+
+      - name: Validate OpenSpec Specifications
+        run: npx --yes @fission-ai/openspec@2.1.0 validate --all --strict
